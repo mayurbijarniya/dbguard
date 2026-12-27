@@ -1,0 +1,25 @@
+# Built files
+/target/
+/dist/
+/dist-website/
+/release/
+/src-tauri/binaries/
+/src-tauri/gen/schemas/
+node_modules/
+
+# Never commit data or secrets
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.pem.key
+/trial/
+
+# Editors and systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

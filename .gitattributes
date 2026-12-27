@@ -1,0 +1,6 @@
+# Migration tools compare checksums of whole files, so line endings must stay
+# the same on Windows.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
