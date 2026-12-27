@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DBGuard: approve every database change your AI agent makes</title>
+  <meta name="description" content="DBGuard tries each change from Claude Code, Codex or Cursor on a private copy of your database, shows every row it would touch, and saves nothing until you approve. For macOS, Windows and Linux.">
+  <link rel="canonical" href="{{site}}/">
+  <meta name="theme-color" content="#2450d8">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DBGuard">
+  <meta property="og:url" content="{{site}}/">
+  <meta property="og:title" content="See what your AI agent will change. Before it does.">
+  <meta property="og:description" content="DBGuard tries every database change on a private copy and saves nothing until you approve.">
+  <meta property="og:image" content="{{site}}/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DBGuard: 25 rows will be deleted from customers, 12 from orders. Approve or reject.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/src/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "DBGuard", "url": "{{site}}/",
+    "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS 14.5+, Windows 10+, Linux",
+    "description": "Previews every database change an AI agent proposes on a private copy, and saves nothing until you approve.",
+    "image": "{{site}}/og.png", "downloadUrl": "{{site}}/#download", "softwareHelp": "{{github}}#documents",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Mayur Bijarniya", "url": "https://github.com/mayurbijarniya" }
+  }
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top" data-over="blue">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="DBGuard, start"><img src="/favicon.svg" width="30" height="30" alt="">DBGuard</a>
+    <nav aria-label="Main"><a href="#how">How it works</a><a href="#features">Features</a><a href="#new">Release notes</a><a href="#questions">Questions</a><a href="{{github}}">GitHub</a></nav>
+    <a class="small-button" href="#download">Download</a>
+    <button class="menu-button" type="button" popovertarget="menu" aria-label="Menu"><i></i><i></i></button>
+  </div>
+</header>
+<nav class="menu" id="menu" popover aria-label="Menu"><a href="#how">How it works</a><a href="#features">Features</a><a href="#new">Release notes</a><a href="#questions">Questions</a><a href="{{github}}">GitHub</a></nav>
+
+<main id="main">
+  <section class="hero">
+    <div class="rows" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wide words">
+      <h1>See what your AI agent will change. Before it does.</h1>
+      <p>DBGuard tries every database change on a private copy, shows you each row, and saves nothing until you approve.</p>
+      <div class="actions">
+        <a class="button" id="get" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/></svg><span id="get-text" data-word>Download DBGuard</span></a>
+        <a class="plain" id="other" href="#download">All downloads</a>
+      </div>
+      <p class="needs" id="needs">Free, for macOS, Windows and Linux</p>
+    </div>
+    <div class="wide tilt">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="/images/approve-dark.webp">
+        <img class="window" src="/images/approve-light.webp" width="1920" height="1230" fetchpriority="high" alt="DBGuard shows a waiting change by Claude Code: 25 customers and 12 orders would be deleted, and 6 reviews changed, on a production database. The buttons are Approve and Reject.">
+      </picture>
+    </div>
+  </section>
+
+  <section class="wide" id="how">
+    <div class="rise">
+      <h2>An agent can only ask</h2>
+      <p class="lead">It never gets your password, and it has no command to approve anything. The last step is always yours.</p>
+    </div>
+    <div class="story">
+      <div class="pin">
+        <div class="stage" data-step="1" aria-hidden="true">
+          <div class="ask"><p>Delete the customers who have not ordered since 2023.</p><code>DELETE FROM customers<br>WHERE last_order &lt; '2024-01-01'</code></div>
+          <div class="table real"><header><b>customers</b><span>Your database</span></header>{{rows}}</div>
+          <div class="table copy"><header><b>customers</b><span>Private copy</span></header>{{rows}}</div>
+          <div class="choice"><span>Reject</span><span>Approve and delete 3 rows</span></div>
+          <div class="undone"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undone. 3 rows are back.</div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><h3>You talk to your agent as always</h3><p>It writes the statement and sends it to DBGuard through MCP, the common way for agents to use tools. Nothing has run yet.</p></li>
+        <li><h3>DBGuard runs it on a private copy</h3><p>Then it compares every row and marks what would be lost. You also see what happens in linked tables, which the statement never names.</p></li>
+        <li><h3>You decide</h3><p>Approve with Touch ID, Windows Hello or your password. If the data has moved on since the preview, nothing is saved.</p></li>
+        <li><h3>Changed your mind? Undo.</h3><p>The original rows were kept, so they can go back to where they were.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="film" id="film" hidden>
+    <div class="wide">
+      <h2>Watch it in under a minute</h2>
+      <div class="screen">
+        <video controls preload="none" playsinline poster="/images/film.webp" width="1920" height="1080"><source src="/dbguard-launch.mp4" type="video/mp4"></video>
+        <button type="button" aria-label="Play the film, 44 seconds with sound"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide" id="features">
+    <h2 class="rise">Made for the day something goes wrong</h2>
+    <div class="cards">
+      <article class="card blue">
+        <div><h3>Every change is on record</h3><p>See which agent asked, and what you decided. The original rows are kept, encrypted, on your computer. If somebody changed one of them since, undo refuses and does not overwrite their work.</p></div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/images/history-dark.webp"><img loading="lazy" src="/images/history-light.webp" width="1440" height="1000" alt="The history lists applied, rejected, undone and blocked changes from three agents."></picture>
+      </article>
+      <article class="card pale">
+        <div><h3>Migrations, before they hurt</h3><p>Prisma, Drizzle, Supabase or plain SQL. See each table, column and index that a migration adds or removes, and every value it would lose. A backup is made and checked first.</p></div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/images/migration-dark.webp"><img loading="lazy" src="/images/migration-light.webp" width="1440" height="1000" alt="A migration by Codex would add one table, one column and one index. The risk is low, and undo was tried on the copy."></picture>
+      </article>
+      <article class="card night">
+        <div><h3>It looks for the back door</h3><p>A password in a project file lets an agent go around every guard. Protection reads your projects and agent settings, and tells you what to close.</p></div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/images/protection-dark.webp"><img loading="lazy" src="/images/protection-light.webp" width="1440" height="1000" alt="The Protection screen says that there are no known gaps, and lists what is in place."></picture>
+      </article>
+    </div>
+  </section>
+
+  <section class="with">
+    <div class="wide">
+      <h2 class="rise">Works with what you use</h2>
+      <h3>Databases</h3><ul class="logos">{{logos:databases}}</ul>
+      <h3>Agents</h3><ul class="logos">{{logos:agents}}</ul>
+      <p>Also AWS, Google Cloud, Azure, PlanetScale and other services. <a href="{{github}}/blob/main/docs/DATABASES.md">See what was tested, and with which versions</a></p>
+    </div>
+  </section>
+
+  <section class="wide" id="download">
+    <h2>Download DBGuard</h2>
+    <p class="lead" id="release-status" role="status">Free, for three systems</p>
+    <div class="tabs" role="tablist" aria-label="Your system">
+      <button role="tab" id="tab-mac" data-system="mac" aria-controls="mac" aria-selected="true">macOS</button>
+      <button role="tab" id="tab-windows" data-system="windows" aria-controls="windows" aria-selected="false" tabindex="-1">Windows</button>
+      <button role="tab" id="tab-linux" data-system="linux" aria-controls="linux" aria-selected="false" tabindex="-1">Linux</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="mac" aria-labelledby="tab-mac">
+      <ul class="files">{{downloads:mac}}</ul>
+      <div class="guide">
+        <h3>Install on macOS 14.5 or newer</h3>
+        <ol>
+          <li>Open the file and drag DBGuard into Applications.</li>
+          <li>Run this once in Terminal: <span class="copyable"><code>xattr -cr /Applications/DBGuard.app</code><button type="button" data-copy>Copy</button></span></li>
+          <li>Open DBGuard.</li>
+        </ol>
+        <p class="why">Why the command? Apple charges a yearly fee to check apps. DBGuard is free and does not pay it, so macOS would refuse to open it. The command tells your Mac that you trust this one app. You can compare the file with <a href="{{github}}/releases/latest/download/SHA256SUMS.txt">its checksum</a> first.</p>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="windows" aria-labelledby="tab-windows">
+      <ul class="files">{{downloads:windows}}</ul>
+      <div class="guide">
+        <h3>Install on Windows 10 or 11</h3>
+        <ol>
+          <li>Open the installer.</li>
+          <li>If Windows shows "Windows protected your PC", choose <b>More info</b>, then <b>Run anyway</b>.</li>
+          <li>Open DBGuard from the Start menu.</li>
+        </ol>
+        <p class="why">Windows warns about every new program without a paid certificate. You can compare the file with <a href="{{github}}/releases/latest/download/SHA256SUMS.txt">its checksum</a> first.</p>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="linux" aria-labelledby="tab-linux">
+      <ul class="files">{{downloads:linux}}</ul>
+      <div class="guide">
+        <h3>Install on Linux</h3>
+        <dl>
+          <dt>Ubuntu, Debian, Mint</dt><dd class="copyable"><code>sudo apt install ./DBGuard-linux-x64.deb</code><button type="button" data-copy>Copy</button></dd>
+          <dt>Fedora</dt><dd class="copyable"><code>sudo dnf install ./DBGuard-linux-x64.rpm</code><button type="button" data-copy>Copy</button></dd>
+          <dt>Any other</dt><dd class="copyable"><code>chmod +x DBGuard-linux-x64.AppImage &amp;&amp; ./DBGuard-linux-x64.AppImage</code><button type="button" data-copy>Copy</button></dd>
+        </dl>
+        <p class="why">Passwords are kept in your desktop's keyring, such as GNOME Keyring or KWallet. The AppImage needs FUSE.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide split" id="new">
+    <div><h2 id="notes-title">Release notes</h2><p><a href="{{github}}/releases">All versions on GitHub</a></p></div>
+    <div id="notes" class="notes">The notes of the newest version are on GitHub.</div>
+  </section>
+
+  <section class="wide split" id="questions">
+    <h2>Good to know</h2>
+    <div class="questions">
+      <details><summary>Does my data leave my computer?</summary><p>Not through DBGuard. Copies, history and backups stay on your computer, encrypted, and there is no tracking. Neon and PlanetScale make the copy inside your own account there. If you let agents read rows, those rows go to the company behind the agent. You can turn that off for each database.</p></details>
+      <details><summary>Where are my passwords?</summary><p>In the Keychain on macOS, the Credential Manager on Windows, or the keyring on Linux. Agents know a database by its name only.</p></details>
+      <details><summary>Can an agent go around DBGuard?</summary><p>Yes, if it has the real password or can open the database file. So keep real passwords only in DBGuard. The Protection screen helps you find others. <a href="{{github}}/blob/main/docs/LIMITATIONS.md">Read all limitations</a></p></details>
+      <details><summary>What does a preview need?</summary><p>For SQLite nothing. For others, the database's own free programs, because the copy runs in a real server on your computer. DBGuard checks this and shows the command to install them.</p></details>
+      <details><summary>How large can my database be?</summary><p>Copies go up to 1 GB at first, and you can raise that to 50 GB in the settings. A large copy takes longer and needs free disk space for that time.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="rows" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wide">
+    <div class="last">
+      <h2>Let your agent work. Keep the last word.</h2>
+      <a class="button" href="#download">Download DBGuard</a>
+    </div>
+    <div class="links">
+      <a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt="">DBGuard</a>
+      <nav aria-label="More"><a href="{{github}}">GitHub</a><a href="{{github}}/blob/main/docs/USAGE.md">Guide</a><a href="{{github}}/blob/main/PRIVACY.md">Privacy</a><a href="{{github}}/blob/main/SECURITY.md">Security</a><a href="{{github}}/issues">Report a problem</a></nav>
+    </div>
+    <p class="small">© {{year}} Mayur Bijarniya. Open source under the <a href="{{github}}/blob/main/LICENSE">MIT license</a>. The names and logos of databases and agents belong to their owners.</p>
+  </div>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

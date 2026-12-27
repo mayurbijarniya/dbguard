@@ -1,0 +1,2 @@
+{ "name": "DBGuard", "short_name": "DBGuard", "start_url": "/", "display": "browser", "background_color": "#ffffff", "theme_color": "#2450d8",
+  "icons": [{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }] }
