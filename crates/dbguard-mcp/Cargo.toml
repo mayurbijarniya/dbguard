@@ -1,0 +1,16 @@
+[package]
+name = "dbguard-mcp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dbguard-core = { path = "../dbguard-core" }
+rmcp = { version = "3.17.0", features = ["server", "macros", "transport-io", "schemars"] }
+schemars = "1.2.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["macros", "rt", "io-std"] }
