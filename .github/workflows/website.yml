@@ -1,0 +1,45 @@
+# Puts the website on GitHub Pages. It needs no new version of it when DBGuard
+# is released, because it asks GitHub for the newest one.
+name: Website
+on:
+  push:
+    branches: [main]
+    paths: ["website/**", "src/brands.ts", "package-lock.json", ".github/workflows/website.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: website
+  cancel-in-progress: true
+
+jobs:
+  website:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run website
+      # The film is large, so it lives in a branch of its own. Without it, the page hides that part.
+      - name: Add the film
+        run: |
+          if git fetch --depth 1 origin media; then
+            git show FETCH_HEAD:dbguard-launch.mp4 > dist-website/dbguard-launch.mp4
+          else
+            echo "::notice::There is no branch named media yet, so the page has no film."
+          fi
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: { path: dist-website, retention-days: 1 }
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deploy

@@ -1,0 +1,8 @@
+name: Something does not work
+description: Tell what happened. Never paste passwords, addresses of databases, or real data.
+labels: [bug]
+body:
+  - { type: textarea, id: what, attributes: { label: What happened, description: "What did you do, what did you expect, and what came instead?" }, validations: { required: true } }
+  - { type: textarea, id: details, attributes: { label: Details, description: "In the change, press Copy details for a report. They hold no data and no names.", render: text } }
+  - { type: dropdown, id: system, attributes: { label: System, options: [macOS, Windows, Linux] }, validations: { required: true } }
+  - { type: input, id: versions, attributes: { label: Versions, placeholder: "DBGuard 0.1.0, PostgreSQL 18, Claude Code" }, validations: { required: true } }
