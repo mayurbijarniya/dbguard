@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>DBGuard</vendor>
+  <vendor_url>https://dbguard.mayur.app</vendor_url>
+  <icon_name>dbguard-app</icon_name>
+  <action id="app.dbguard.desktop.confirm">
+    <description>Confirm a protected step in DBGuard</description>
+    <message>DBGuard wants to be sure that it is you</message>
+    <defaults>
+      <allow_any>auth_self</allow_any>
+      <allow_inactive>auth_self</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+  </action>
+</policyconfig>
