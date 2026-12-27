@@ -1,0 +1,54 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DBGuard",
+  "version": "0.1.0",
+  "identifier": "app.dbguard.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://localhost:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "DBGuard",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 860,
+        "minHeight": 560,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "category": "DeveloperTool",
+    "publisher": "Mayur Bijarniya",
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
+    "homepage": "https://dbguard.mayur.app",
+    "copyright": "© 2026 Mayur Bijarniya",
+    "shortDescription": "Preview, approve and undo every database change an AI agent proposes",
+    "longDescription": "DBGuard sits between your AI agent and your database. It tries every change on a copy first and shows you the exact rows. Nothing reaches the real database until you approve it, and you can undo it afterwards.",
+    "macOS": {
+      "minimumSystemVersion": "14.5"
+    },
+    "targets": [
+      "app"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico",
+      "icons/DBGuard.icon"
+    ]
+  }
+}

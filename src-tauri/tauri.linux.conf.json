@@ -1,0 +1,30 @@
+{
+  "bundle": {
+    "targets": [
+      "deb",
+      "rpm",
+      "appimage"
+    ],
+    "linux": {
+      "deb": {
+        "recommends": [
+          "gnome-keyring",
+          "pkexec"
+        ],
+        "section": "database",
+        "files": {
+          "/usr/share/polkit-1/actions/app.dbguard.desktop.policy": "linux/app.dbguard.desktop.policy"
+        }
+      },
+      "rpm": {
+        "recommends": [
+          "gnome-keyring",
+          "polkit"
+        ],
+        "files": {
+          "/usr/share/polkit-1/actions/app.dbguard.desktop.policy": "linux/app.dbguard.desktop.policy"
+        }
+      }
+    }
+  }
+}
