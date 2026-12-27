@@ -1,0 +1,24 @@
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+enum Role {
+USER
+ADMIN
+}
+model User {
+ id Int @id @default(autoincrement())
+ email String @unique
+ role Role @default(USER)
+ at DateTime @default(now())
+ plan String @default("free")
+ name String?
+ posts Post[]
+}
+model Post {
+ id Int @id @default(autoincrement())
+ author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+ authorId Int
+ body String?
+ @@index([authorId])
+}

@@ -1,0 +1,22 @@
+datasource db {
+ provider = "sqlserver"
+ url = env("DATABASE_URL")
+}
+
+model User {
+ id Int @id @default(autoincrement())
+ email String @unique
+ role String @default("USER")
+ at DateTime @default(now())
+ 
+ plan String @default("free")
+ name String?
+ posts Post[]
+}
+model Post {
+ id Int @id @default(autoincrement())
+ author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+ authorId Int
+ body String?
+ @@index([authorId])
+}
