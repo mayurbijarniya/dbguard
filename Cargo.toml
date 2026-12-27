@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.101" # the one it is tested with
+description = "Preview, approve and undo every database change an AI agent proposes"
+license = "MIT"
+publish = false
+
+# Debug info and incremental caches are the biggest part of `target/`.
+# These settings keep that folder small.
+[profile.dev]
+debug = "line-tables-only"
+incremental = false
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+strip = true
