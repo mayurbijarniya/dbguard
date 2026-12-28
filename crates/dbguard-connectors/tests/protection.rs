@@ -140,6 +140,8 @@ async fn deleted_history_comes_back_and_can_still_be_undone() {
     assert!(shop.engine().notices().is_empty());
 }
 
+/// Windows does not let anyone delete a file that is open.
+#[cfg(not(windows))]
 #[tokio::test]
 async fn deleted_file_is_written_again_while_running() {
     let mut shop = Shop::new().await;
