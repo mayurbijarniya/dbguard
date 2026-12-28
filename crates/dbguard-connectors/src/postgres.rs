@@ -717,11 +717,22 @@ fn find_tools() -> Result<PathBuf> {
         })
 }
 
+/// Settings for a server whose data is thrown away.
+const QUICK: [&str; 7] = [
+    "fsync=off",
+    "full_page_writes=off",
+    "shared_buffers=32MB",
+    "max_connections=10",
+    "autovacuum=off",
+    "wal_level=minimal",
+    "max_wal_senders=0",
+];
+
 /// A PostgreSQL server that exists only for one preview.
 pub struct LocalServer {
-    #[cfg(not(unix))]
     bin: PathBuf,
-    process: Child,
+    /// None when `pg_ctl` started it.
+    process: Option<Child>,
     folder: Option<TempDir>,
     socket: Option<TempDir>,
     port: Option<Port>,
@@ -773,51 +784,40 @@ impl LocalServer {
                 String::from_utf8_lossy(&made.stderr).trim()
             ));
         }
-        let mut command = program(bin.join("postgres"));
-        command.arg("-D").arg(&data);
-        match &port {
-            Some(port) => {
-                std::fs::remove_file(&secret)?;
-                command
-                    .args(["-c", "listen_addresses=127.0.0.1"])
-                    .args(["-c", "unix_socket_directories="])
-                    .args(["-p", &port.number.to_string()])
-            }
-            None => command
-                .arg("-k")
-                .arg(socket.path())
-                .args(["-c", "listen_addresses="]),
-        };
-        let process = command
-            .args(["-c", "fsync=off", "-c", "full_page_writes=off"])
-            .args(["-c", "shared_buffers=32MB", "-c", "max_connections=10"])
-            .args([
-                "-c",
-                "autovacuum=off",
-                "-c",
-                "wal_level=minimal",
-                "-c",
-                "max_wal_senders=0",
-            ])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()?;
         let mut server = Self {
-            #[cfg(not(unix))]
             bin: bin.to_owned(),
-            process,
+            process: None,
             folder: Some(folder),
             socket: Some(socket),
             port,
         };
-        let ready = server.socket_folder().join(".s.PGSQL.5432");
+        if let Some(port) = &server.port {
+            std::fs::remove_file(&secret)?;
+            start_on_port(bin, &data, port.number)?;
+            return Ok(server);
+        }
+        let process = program(bin.join("postgres"))
+            .arg("-D")
+            .arg(&data)
+            .arg("-k")
+            .arg(server.socket_folder())
+            .args(["-c", "listen_addresses="])
+            .args(QUICK.iter().flat_map(|setting| ["-c", setting]))
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()?;
+        let process = server.process.insert(process);
+        let ready = server
+            .socket
+            .as_ref()
+            .map(|s| s.path().join(".s.PGSQL.5432"));
         for _ in 0..200 {
-            if server.process.try_wait()?.is_some() {
+            if process.try_wait()?.is_some() {
                 return blocked("The preview server stopped while starting.");
             }
             let status = std::fs::read_to_string(data.join("postmaster.pid")).unwrap_or_default();
-            if (server.port.is_some() || ready.exists())
+            if ready.as_ref().is_some_and(|r| r.exists())
                 && status.lines().nth(7).is_some_and(|l| l.trim() == "ready")
             {
                 return Ok(server);
@@ -858,24 +858,34 @@ impl LocalServer {
     /// memory, of which macOS has only 32 pieces for all programs together. A
     /// killed server leaves its piece behind until the next restart of the Mac.
     fn shut_down(&mut self) {
+        let Some(process) = &mut self.process else {
+            if let Some(folder) = &self.folder {
+                let data = folder.path().join("data");
+                stop_server(&self.bin, &data);
+                // Windows deletes a file only after its last user has ended.
+                for _ in 0..100 {
+                    if std::fs::remove_dir_all(&data).is_ok() || !data.exists() {
+                        return;
+                    }
+                    std::thread::sleep(Duration::from_millis(50));
+                }
+            }
+            return;
+        };
         #[cfg(unix)]
         {
             // SAFETY: only sends a signal. The number is that of our own child,
             // which was not waited for yet, so no other program can have it.
-            unsafe { libc::kill(self.process.id() as i32, libc::SIGQUIT) };
-        }
-        #[cfg(not(unix))]
-        if let Some(folder) = &self.folder {
-            stop_server(&self.bin, &folder.path().join("data"));
+            unsafe { libc::kill(process.id() as i32, libc::SIGQUIT) };
         }
         for _ in 0..1000 {
-            if !matches!(self.process.try_wait(), Ok(None)) {
+            if !matches!(process.try_wait(), Ok(None)) {
                 return;
             }
             std::thread::sleep(Duration::from_millis(10));
         }
-        let _ = self.process.kill();
-        let _ = self.process.wait();
+        let _ = process.kill();
+        let _ = process.wait();
     }
 }
 
@@ -886,6 +896,34 @@ impl Drop for LocalServer {
             let _ = crate::server::delete_folders([self.folder.take(), self.socket.take()]);
         }
     }
+}
+
+/// Starts a server and waits until it is ready. On Windows, PostgreSQL refuses
+/// to run as an administrator. `pg_ctl` gives those rights up for it.
+fn start_on_port(bin: &Path, data: &Path, port: u16) -> Result<()> {
+    let log = data.join("start.log");
+    let mut options =
+        format!("-p {port} -c listen_addresses=127.0.0.1 -c unix_socket_directories=");
+    for setting in QUICK {
+        options += &format!(" -c {setting}");
+    }
+    let started = program(bin.join("pg_ctl"))
+        .arg("-D")
+        .arg(data)
+        .arg("-l")
+        .arg(&log)
+        .args(["start", "-w", "-t", "60", "-o", &options])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()?;
+    if started.success() {
+        return Ok(());
+    }
+    let log = std::fs::read(&log).unwrap_or_default();
+    let log = String::from_utf8_lossy(&log);
+    let why = log.lines().find(|l| l.contains("FATAL")).unwrap_or(&log);
+    blocked(format!("Could not start a preview server: {}", why.trim()))
 }
 
 fn stop_server(bin: &Path, data: &Path) {
