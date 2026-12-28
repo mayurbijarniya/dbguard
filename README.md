@@ -13,9 +13,7 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-2450d8)](LICENSE)
 ![macOS, Windows, Linux](https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-0b0d12)
 
-<a href="https://dbguard.mayur.app/#film"><img src="website/public/images/film.webp" width="820" alt="Watch the film, 44 seconds with sound"></a>
-
-[Watch the film](https://dbguard.mayur.app/#film), 44 seconds with sound
+https://github.com/user-attachments/assets/663ea788-5716-42f0-bc29-17bddcdd36fd
 
 </div>
 
