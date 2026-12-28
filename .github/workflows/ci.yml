@@ -70,12 +70,19 @@ jobs:
       - run: cargo fmt --all -- --check
         if: runner.os == 'Linux'
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test -p dbguard-core -p dbguard-mcp -p dbguard-app
+      # All tests run even if some fail, so that one run shows every problem.
+      - name: Core, agents' server and app
+        id: core
+        run: cargo test --no-fail-fast -p dbguard-core -p dbguard-mcp -p dbguard-app 2>&1 | tee tests-core.log
       - name: Previews with SQLite, and the safety rules
-        run: cargo test -p dbguard-connectors --test sqlite --test protection --test robust
+        if: "!cancelled() && steps.core.outcome != 'skipped'"
+        run: cargo test --no-fail-fast -p dbguard-connectors --test sqlite --test protection --test robust 2>&1 | tee tests-sqlite.log
       - name: Previews with PostgreSQL
-        if: runner.os == 'Linux'
-        run: cargo test -p dbguard-connectors --test postgres --test tunnel -- --test-threads=2
+        if: "!cancelled() && steps.core.outcome != 'skipped' && runner.os == 'Linux'"
+        run: cargo test --no-fail-fast -p dbguard-connectors --test postgres --test tunnel -- --test-threads=2 2>&1 | tee tests-postgres.log
       - name: Previews through a port, as Windows makes them
-        if: runner.os == 'Windows'
-        run: cargo test -p dbguard-connectors --lib -- --skip mysql --skip mongodb
+        if: "!cancelled() && steps.core.outcome != 'skipped' && runner.os == 'Windows'"
+        run: cargo test --no-fail-fast -p dbguard-connectors --lib -- --skip mysql --skip mongodb 2>&1 | tee tests-port.log
+      - name: Name the tests that failed
+        if: failure() && steps.core.outcome != 'skipped'
+        run: node scripts/failed-tests.mjs tests-*.log
