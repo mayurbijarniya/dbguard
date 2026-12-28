@@ -360,7 +360,7 @@ impl Agents {
             }
             Format::Toml => format!(
                 "[mcp_servers.{NAME}]\ncommand = {}",
-                Value::String(self.program())
+                toml_edit::Value::from(self.program())
             ),
         }
     }
@@ -517,6 +517,18 @@ impl Agents {
         self.write(&path, &pretty(&root)?)
     }
 
+    /// Keeps the old version of a file. Two changes can happen in the same
+    /// millisecond, so the second one takes the next free name.
+    fn keep(&self, mut at: i64, name: &str, old: &[u8]) -> Result<()> {
+        std::fs::create_dir_all(&self.backups)?;
+        loop {
+            match private(&self.backups.join(format!("{at}-{name}"))) {
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => at += 1,
+                file => return Ok(file?.write_all(old)?),
+            }
+        }
+    }
+
     /// Replaces a file in one step, and keeps the old one.
     fn write(&self, path: &Path, text: &str) -> Result<()> {
         // A link, as people with a folder of settings use, stays a link.
@@ -529,11 +541,7 @@ impl Agents {
         std::fs::create_dir_all(folder)?;
         let name = path.file_name().unwrap_or_default().to_string_lossy();
         if let Some(old) = &old {
-            std::fs::create_dir_all(&self.backups)?;
-            let kept = self
-                .backups
-                .join(format!("{}-{name}", crate::engine::now()));
-            private(&kept)?.write_all(old)?;
+            self.keep(crate::engine::now(), &name, old)?;
         }
         let new = folder.join(format!(".{name}.dbguard-new"));
         let _ = std::fs::remove_file(&new); // from a crash
@@ -722,6 +730,31 @@ mod tests {
             read_json(&path).unwrap()["permissions"]["deny"],
             json!(["Read(./.env)"])
         );
+    }
+
+    #[test]
+    fn keeps_both_versions_of_the_same_moment() {
+        let home = tempfile::TempDir::new().unwrap();
+        let agents = agents(home.path());
+        agents.keep(7, "mcp.json", b"first").unwrap();
+        agents.keep(7, "mcp.json", b"second").unwrap();
+        let read = |name: &str| fs::read_to_string(agents.backups.join(name)).unwrap();
+        assert_eq!(read("7-mcp.json"), "first");
+        assert_eq!(read("8-mcp.json"), "second");
+    }
+
+    #[test]
+    fn writes_windows_paths_as_it_shows_them() {
+        let home = tempfile::TempDir::new().unwrap();
+        let mut agents = agents(home.path());
+        agents.program = "C:\\Users\\ann\\dbguard-mcp.exe".into();
+        let codex = Agents::tool("codex").unwrap();
+        agents
+            .change(codex, Some(entry(codex, &agents.program())))
+            .unwrap();
+        let written = fs::read_to_string(home.path().join(codex.file)).unwrap();
+        assert_eq!(written.trim(), agents.lines(codex).trim());
+        assert_eq!(agents.state(codex).unwrap(), State::On);
     }
 
     #[test]
