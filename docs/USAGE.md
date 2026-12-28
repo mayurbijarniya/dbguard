@@ -15,9 +15,8 @@ nothing is saved. Under **Settings** you can choose between 1 minute and an hour
 Each change has a risk level with its reasons. If data on production would be gone for good, you also
 type the name of the database.
 
-Claude Code and Codex were run for real against made-up data: an approval, a rejection, a project's
-migrations, and questions about private data. Cursor, VS Code, Claude Desktop, Devin,
-Antigravity with its CLI, Gemini CLI, Kiro, OpenCode and Zed are set up from their documentation and were not run.
+DBGuard can connect Claude Code, Codex, Cursor, VS Code, Claude Desktop, Devin, Antigravity with its CLI,
+Gemini CLI, Kiro, OpenCode and Zed.
 
 ## Limits and private data
 

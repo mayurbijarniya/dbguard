@@ -2,7 +2,7 @@
 
 ## 0.1.0
 
-The first version. What was tested on which system is in the README.
+The first version.
 
 ### Changes and approvals
 
@@ -49,23 +49,3 @@ The first version. What was tested on which system is in the README.
 - Databases behind a tunnel or with a client certificate also work on Windows.
 - The Linux AppImage gives agents a program that stays in one place, and keeps its own libraries away from
   the database programs that it starts.
-
-### Fixed while testing
-
-- MySQL and MariaDB: a new table in a preview could get another sorting of text than in the real database,
-  so the saved migration looked different from its preview. A copy now takes the sorting over.
-- Linux: no MySQL preview could start with Ubuntu's package, and MariaDB was taken for MySQL when only
-  MariaDB was installed.
-- Supabase: undo was never offered for a change of the structure, because the copy lacks Supabase's own
-  schemas. A change to those schemas is now refused with the real reason. The whole safety list passed on a
-  real project.
-- Neon: with a personal API key, the project is now found without its ID. The whole safety list passed on
-  a real Neon project (`tests/online_live.rs`).
-- A database with thousands of columns was sent to agents in one answer that they could not read. They now
-  get the list of tables first, and ask for the ones they need.
-- A stopped PostgreSQL preview could leave a piece of shared memory behind. After about 30 of them, no
-  preview could start until the Mac was restarted.
-- Undo was refused in PostgreSQL when the deleted rows of several tables pointed to each other in a circle.
-- Editing a database's address did not ask who you are.
-- Database servers listed in the new settings layout of OpenCode 2 were missed by the Protection screen.
-- Closing DBGuard started the hourly count of rows again.

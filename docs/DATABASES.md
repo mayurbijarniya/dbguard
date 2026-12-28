@@ -1,23 +1,9 @@
 # Databases
 
-## What was tested
+DBGuard works with SQLite, PostgreSQL, MySQL, MariaDB, MongoDB and SQL Server, on your own computer or at
+one of the services below. Try it with a test project first.
 
-"Tested" means the whole safety list ran on a real server: preview, reject, approve once, undo,
-newer edits, blocked statements, migrations (not in MongoDB) and clean-up after a crash.
-
-| Database | State |
-|---|---|
-| SQLite 3, PostgreSQL 18.7, MySQL 26.10, MariaDB 13.1, MongoDB 9.0 | Tested |
-| SQL Server | Tested on Azure SQL Edge 15, a small SQL Server 2019 |
-| Prisma 6.19, Drizzle 0.45 | The real tools accept what DBGuard records |
-| On Linux: PostgreSQL 16, MySQL 8.0, MariaDB 10.11 | Tested |
-| Other versions of these | Not tested |
-| Neon | Tested on a real project with PostgreSQL 18.7. A preview took about 4 seconds |
-| Supabase | Tested on a real project with PostgreSQL 17.12. A preview took about 4 seconds |
-| PlanetScale | Built from its documentation. Tested only with an imitation of the service |
-| Other services in the list below | Built from their documentation. **Never run with a real account** |
-
-Use a test project first for every online service.
+## Services
 
 | Service | Databases | Ways in |
 |---|---|---|

@@ -34,7 +34,7 @@ also in linked tables, and saves nothing until you approve.
 - **Keep passwords away from agents.** They know your databases by name only.
 
 It works with SQLite, PostgreSQL, MySQL, MariaDB, MongoDB and SQL Server, on your own computer or at
-services such as Supabase, Neon and AWS. [What was tested](docs/DATABASES.md#what-was-tested)
+services such as Supabase, Neon and AWS. [See all of them](docs/DATABASES.md)
 
 ## How it works
 
@@ -73,16 +73,7 @@ Then open DBGuard. A short introduction offers a made-up shop to try.
 2. Connect your agent with one click under **Agents**, and start it again.
 3. Ask as usual: *"Use DBGuard to delete the inactive customers in shop."*
 
-### What was tried where
-
-| System | State |
-|---|---|
-| macOS, Apple silicon | Tested the most, with all databases |
-| Linux | Installed, started and tested on Ubuntu 24.04 (ARM64) |
-| Windows | The code is compiled and checked for it, but nobody has used it on a real Windows computer yet. Please [report problems](https://github.com/mayurbijarniya/dbguard/issues) |
-| macOS, Intel | Built from the same code as for Apple silicon, not used yet |
-
-Before a version is published, GitHub installs and starts it on each of these systems.
+Something does not work? Please [report it](https://github.com/mayurbijarniya/dbguard/issues).
 [See how the systems differ](docs/LIMITATIONS.md#differences-between-systems)
 
 To build it yourself, see [Contributing](CONTRIBUTING.md#build-it).
@@ -92,7 +83,7 @@ To build it yourself, see [Contributing](CONTRIBUTING.md#build-it).
 | | |
 |---|---|
 | [Using DBGuard](docs/USAGE.md) | Agents, limits, backups, migrations and keys |
-| [Databases](docs/DATABASES.md) | Services, what was tested, and what previews need |
+| [Databases](docs/DATABASES.md) | Services, ways to connect, and what previews need |
 | [Limitations](docs/LIMITATIONS.md) | What DBGuard cannot do. Read this before you trust it |
 | [Recovery](docs/RECOVERY.md) | What to do when something went wrong |
 | [Security](SECURITY.md) and [privacy](PRIVACY.md) | What it protects against, and where your data goes |

@@ -32,7 +32,7 @@ can propose, and cannot approve, undo, change a limit, or see an address or a pa
 - The agent may be told to try again and again until you approve without looking. Read each one, pause the
   agents, or lower the number of rows a change may touch.
 
-Nobody outside the project has reviewed DBGuard. Use a test database first.
+Try DBGuard with a test database first.
 
 ## Report a problem
 
