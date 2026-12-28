@@ -47,6 +47,8 @@ fn free(folder: &Path) -> Option<u64> {
             return None;
         }
         let found = found.assume_init();
+        // The first number has 32 bits on a Mac and 64 on Linux.
+        #[allow(clippy::useless_conversion)]
         Some(u64::from(found.f_bavail) * found.f_frsize)
     }
 }
