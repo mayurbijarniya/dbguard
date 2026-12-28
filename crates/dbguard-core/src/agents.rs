@@ -230,6 +230,18 @@ pub struct Agents {
     pub private: Vec<PathBuf>,
 }
 
+/// A folder as Claude Code's rules name it. Two slashes mean "from the root of
+/// the disk", and `C:\Users` is written `/c/Users`.
+fn from_root(folder: &str) -> String {
+    match folder.split_once(':') {
+        Some((drive, rest)) if drive.len() == 1 => {
+            let rest = rest.replace('\\', "/");
+            format!("//{}{rest}", drive.to_lowercase())
+        }
+        _ => format!("/{folder}"),
+    }
+}
+
 fn blocked<T>(message: impl Into<String>) -> Result<T> {
     Err(Error::Blocked(message.into()))
 }
@@ -470,8 +482,7 @@ impl Agents {
         self.private
             .iter()
             .flat_map(|folder| {
-                // Two slashes mean "from the root of the disk".
-                let folder = format!("/{}", folder.to_string_lossy());
+                let folder = from_root(&folder.to_string_lossy());
                 [format!("Read({folder}/**)"), format!("Edit({folder}/**)")]
             })
             .collect()
@@ -710,6 +721,15 @@ mod tests {
         assert_eq!(
             read_json(&path).unwrap()["permissions"]["deny"],
             json!(["Read(./.env)"])
+        );
+    }
+
+    #[test]
+    fn names_folders_as_claude_code_does() {
+        assert_eq!(from_root("/Users/ann/DBGuard"), "//Users/ann/DBGuard");
+        assert_eq!(
+            from_root("C:\\Users\\ann\\DBGuard"),
+            "//c/Users/ann/DBGuard"
         );
     }
 
