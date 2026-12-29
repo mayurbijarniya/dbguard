@@ -21,7 +21,7 @@ use dbguard_core::{
     migration::Bundle,
     model::{
         Auth, BackedUp, ChangeSet, Column, DatabaseKind, Link, Problem, Row, RowChange, Rows,
-        Service, Table, TableChange, Target, Value,
+        Service, Table, TableChange, Target, Value, plural,
     },
 };
 use mysql_async::{Conn, OptsBuilder, Params, SslOpts, Value as Raw, prelude::Queryable};
@@ -376,23 +376,56 @@ pub struct LocalServer {
     port: Option<Port>,
 }
 
+/// Which part of MySQL deletes the rows that a link leads to. The two do not
+/// always leave the same rows, so a copy must use the same one as the original.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Links {
+    /// New in MySQL 9.6, and what it does unless told otherwise.
+    Server,
+    InnoDb,
+}
+
+impl Links {
+    async fn of(db: &mut Conn) -> Result<Self> {
+        let row: Option<(String, String)> = db
+            .query_first("SHOW GLOBAL VARIABLES LIKE 'innodb_native_foreign_keys'")
+            .await
+            .sql()?;
+        Ok(match row {
+            Some((_, on)) if on.eq_ignore_ascii_case("OFF") => Links::Server,
+            _ => Links::InnoDb,
+        })
+    }
+}
+
 const SOCKET: &str = "my.sock";
 /// Linux packages name a folder for files that only the system's own server may
 /// open. A preview has no use for one, and would not start.
 const NO_FILES: &str = "--secure-file-priv=NULL";
 
 impl LocalServer {
-    /// The tests use this one as the real database.
+    /// The tests use this one as the real database. It follows links in the way
+    /// that a new server does.
     pub fn start_in(flavor: Flavor, folder: TempDir) -> Result<Self> {
-        Self::start_with(flavor, folder, None)
+        Self::start_with(flavor, folder, None, Links::Server)
     }
 
-    fn start(flavor: Flavor, folder: TempDir) -> Result<Self> {
+    /// The same, but InnoDB follows the links, as before MySQL 9.6.
+    pub fn start_with_older_links(flavor: Flavor, folder: TempDir) -> Result<Self> {
+        Self::start_with(flavor, folder, None, Links::InnoDb)
+    }
+
+    fn start(flavor: Flavor, folder: TempDir, links: Links) -> Result<Self> {
         let port = needs_port().then(Port::new).transpose()?;
-        Self::start_with(flavor, folder, port)
+        Self::start_with(flavor, folder, port, links)
     }
 
-    fn start_with(flavor: Flavor, folder: TempDir, port: Option<Port>) -> Result<Self> {
+    fn start_with(
+        flavor: Flavor,
+        folder: TempDir,
+        port: Option<Port>,
+        links: Links,
+    ) -> Result<Self> {
         let mut tools = find_tools(flavor)?;
         if flavor == Flavor::Mysql {
             leave_system_rules(&mut tools, folder.path())?;
@@ -453,6 +486,10 @@ impl LocalServer {
             }
             Flavor::Mariadb => command.arg("--innodb-log-file-size=8M"),
         };
+        if flavor == Flavor::Mysql && links == Links::InnoDb {
+            // Versions that know no other way ignore this.
+            command.arg("--loose-innodb-native-foreign-keys=ON");
+        }
         let first = folder.path().join("first.sql");
         match &port {
             Some(port) => {
@@ -835,6 +872,7 @@ impl Mysql {
         let mode: Option<String> = real.query_first("SELECT @@sql_mode").await.sql()?;
         self.can_see_triggers(&mut real).await?;
         let known = look(&mut real, self.flavor, change).await?;
+        let links = Links::of(&mut real).await?;
         let views: Vec<String> = real
             .query(
                 "SELECT table_name FROM information_schema.tables
@@ -854,7 +892,7 @@ impl Mysql {
         self.dump(&tools, folder.path(), &file, &leave_out).await?;
 
         let flavor = self.flavor;
-        let server = tokio::task::spawn_blocking(move || LocalServer::start(flavor, folder))
+        let server = tokio::task::spawn_blocking(move || LocalServer::start(flavor, folder, links))
             .await
             .map_err(|e| Error::Database(e.to_string()))??;
         let result = async {
@@ -1347,6 +1385,7 @@ async fn measure(
         Vec::new()
     };
 
+    let mut result = ChangeSet::default();
     let mut found: BTreeMap<usize, Vec<RowChange>> = BTreeMap::new();
     if is_insert {
         let plan = plan_insert(db, table, change).await?;
@@ -1373,6 +1412,7 @@ async fn measure(
         let affected = db.affected_rows() as usize;
         for (i, rows) in before {
             let table = &tables[i];
+            let reached = rows.len();
             let mut after = by_key(
                 table,
                 rows_where(db, flavor, table, &table.key, &keys[&i]).await?,
@@ -1385,6 +1425,22 @@ async fn measure(
                 })
                 .collect();
             changes.retain(|r| r.before != r.after);
+            // MySQL 26.10 can stop halfway when links lead over several tables.
+            let left = (reached - changes.len()) as u64;
+            if change.kind() == Kind::Delete && i != target && left > 0 {
+                result.impacts.push(format!(
+                    "{} in {} should change too, but the database will leave {}. {} link may \
+                     point to nothing.",
+                    plural(left, "row"),
+                    table.name,
+                    if left == 1 {
+                        "it as it is"
+                    } else {
+                        "them as they are"
+                    },
+                    if left == 1 { "Its" } else { "Their" },
+                ));
+            }
             // This count leaves out rows changed by a link to the same table.
             let direct = changes.len();
             if i == target
@@ -1401,7 +1457,6 @@ async fn measure(
         return blocked("This changed more than DBGuard could measure, so it was cancelled.");
     }
 
-    let mut result = ChangeSet::default();
     let order: Vec<usize> = std::iter::once(target)
         .chain(found.keys().copied().filter(|&i| i != target))
         .collect();
@@ -1836,10 +1891,11 @@ impl Connector for Mysql {
             missing.push("stored procedures and events");
         }
         let after = count_rows(&mut real).await?;
+        let links = Links::of(&mut real).await?;
         let _ = real.disconnect().await; // only read from
 
         let flavor = self.flavor;
-        let server = tokio::task::spawn_blocking(move || LocalServer::start(flavor, folder))
+        let server = tokio::task::spawn_blocking(move || LocalServer::start(flavor, folder, links))
             .await
             .map_err(|e| Error::Database(e.to_string()))??;
         let result = async {
@@ -2077,8 +2133,9 @@ mod port_tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn a_copy_on_a_port_needs_its_password() {
         for flavor in [Flavor::Mysql, Flavor::Mariadb] {
-            let start =
-                move || LocalServer::start_with(flavor, TempDir::new()?, Some(Port::new()?));
+            let start = move || {
+                LocalServer::start_with(flavor, TempDir::new()?, Some(Port::new()?), Links::Server)
+            };
             let server = tokio::task::spawn_blocking(start).await.unwrap().unwrap();
             let open = |password| Mysql::new(flavor, server.target("mysql"), password, "");
             assert_eq!(server.target("mysql").host, "127.0.0.1");

@@ -39,8 +39,16 @@ struct Shop {
 
 impl Shop {
     async fn new(flavor: Flavor, sql: &str) -> Self {
+        Self::on(LocalServer::start_in, flavor, sql).await
+    }
+
+    async fn on(
+        start: fn(Flavor, TempDir) -> dbguard_core::Result<LocalServer>,
+        flavor: Flavor,
+        sql: &str,
+    ) -> Self {
         let folder = TempDir::new().unwrap();
-        let server = tokio::task::spawn_blocking(move || LocalServer::start_in(flavor, folder))
+        let server = tokio::task::spawn_blocking(move || start(flavor, folder))
             .await
             .unwrap()
             .unwrap();
@@ -395,6 +403,48 @@ async fn links_in_a_circle_are_measured_and_undone(flavor: Flavor) {
     assert_eq!(shop.dump("c").await.len(), 1);
     shop.engine.undo(&change.id).await.unwrap();
     assert_eq!(all().await, before);
+}
+
+/// Links over four tables, the last one empty. MySQL 26.10 leaves one of the two rows in `c` when it
+/// follows the links in its new way, and none in the older way.
+const FOUR_TABLES: &str = "
+    CREATE TABLE a (id int PRIMARY KEY, v int);
+    CREATE TABLE b (id int PRIMARY KEY, a_id int, v int,
+      FOREIGN KEY (a_id) REFERENCES a (id) ON DELETE CASCADE);
+    CREATE TABLE c (id int PRIMARY KEY, b_id int, v int,
+      FOREIGN KEY (b_id) REFERENCES b (id) ON DELETE CASCADE);
+    CREATE TABLE d (id int PRIMARY KEY, c_id int,
+      FOREIGN KEY (c_id) REFERENCES c (id) ON DELETE CASCADE);
+    INSERT INTO a VALUES (3, 1); INSERT INTO b VALUES (18, 3, 1), (30, 3, 1);
+    INSERT INTO c VALUES (25, 30, 1), (26, 18, 1)";
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_copy_follows_links_like_the_original() {
+    for older in [false, true] {
+        let start = match older {
+            true => LocalServer::start_with_older_links,
+            false => LocalServer::start_in,
+        };
+        let shop = Shop::on(start, Flavor::Mysql, FOUR_TABLES).await;
+        let before = [shop.dump("b").await, shop.dump("c").await];
+        // This would be refused if the copy had done something else.
+        let change = shop.applied("DELETE FROM a WHERE id = 3").await;
+        let preview = change.preview.unwrap();
+        let shown = preview.tables.iter().find(|t| t.table == "c");
+        let gone = 2 - shop.dump("c").await.len();
+        assert_eq!(shown.map_or(0, |t| t.rows.len()), gone);
+        if older {
+            assert_eq!(gone, 2);
+        }
+        // The user is told about each row that the server leaves behind.
+        match 2 - gone {
+            0 => assert!(preview.impacts.is_empty(), "{:?}", preview.impacts),
+            left => assert!(preview.impacts[0].starts_with(&format!("{left} row"))),
+        }
+        println!("older: {older}, {:?}", preview.impacts);
+        shop.engine.undo(&change.id).await.unwrap();
+        assert_eq!([shop.dump("b").await, shop.dump("c").await], before);
+    }
 }
 
 macro_rules! on_both {
