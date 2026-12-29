@@ -96,6 +96,7 @@ export function App() {
   const [help, setHelp] = useState(false);
   const [wanted, setWanted] = useState("");
   const [focus, setFocus] = useState(0);
+  const [look, setLook] = useState(0);
   const [hidden, setHidden] = useState(() => localStorage.getItem("sideHidden") === "1");
   const [version, setVersion] = useState(0);
   const [now, setNow] = useState(Date.now);
@@ -107,7 +108,7 @@ export function App() {
       (e) => setError(String(e)),
     );
   }, []);
-  const go = useCallback((next: Screen) => { setScreen(next); setPicked(null); setAdding(false); setWanted(""); setFocus(0); }, []);
+  const go = useCallback((next: Screen) => { setScreen(next); setPicked(null); setAdding(false); setWanted(""); setFocus(0); setLook(0); }, []);
 
   useEffect(() => {
     refresh();
@@ -128,6 +129,7 @@ export function App() {
     else if (what === "intro") setIntro(true);
     else if (what === "sidebar") hide(!hidden);
     else if (what === "add") add();
+    else if (what === "updates") lookForUpdates();
     else if (what === "find") { if (screen !== "history" || picked) go("history"); setFocus((n) => n + 1); }
     else if (NAV.some((n) => n.screen === what)) go(what as Screen);
   });
@@ -163,6 +165,7 @@ export function App() {
     if (settings) api.saveSettings({ ...settings, ...part }).then(refresh, (e) => setError(String(e)));
   };
   const sample = () => { go("approvals"); api.trySample().then(refresh, (e) => setError(String(e))); };
+  const lookForUpdates = () => { go("settings"); setLook(Date.now()); };
   const add = () => { go("databases"); setAdding(true); };
   const welcomeDone = (next: "" | "sample" | "add") => {
     setIntro(false);
@@ -178,6 +181,7 @@ export function App() {
     { group: "Do", label: hidden ? "Show the sidebar" : "Hide the sidebar", hint: keys(SIDEBAR), run: () => hide(!hidden) },
     { group: "Do", label: "Keyboard shortcuts", hint: keys("⌘/"), run: () => setHelp(true) },
     { group: "Do", label: settings?.paused ? "Let agents work again" : "Pause agents", hint: "", run: () => save({ paused: !settings?.paused }) },
+    { group: "Do", label: "Check for updates", hint: "", run: lookForUpdates },
     ...(["system", "light", "dark"] as const).map((t) => ({ group: "Do", label: `Use the ${t} appearance`, hint: "", run: () => saveTheme(t) })),
     ...changes.filter((c) => !OPEN.includes(c.status)).slice(0, 200).map((c) => ({ group: "History", label: c.summary || c.statement.slice(0, 120), hint: c.connectionName, onlyFound: true, run: () => { setScreen("history"); setPicked(c.id); } })),
   ];
@@ -223,6 +227,14 @@ export function App() {
             </button>
           ))}
         </div>
+        {overview?.newer && (
+          <div className="border-t border-line p-3">
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-ink/5 py-1.5 pr-1.5 pl-3">
+              <span className="min-w-0 truncate font-medium">Version {overview.newer}</span>
+              <Button look="quiet" className="h-7 px-2" onClick={lookForUpdates}>Update</Button>
+            </div>
+          </div>
+        )}
         {settings?.paused && (
           <div className="border-t border-line p-3">
             <div className="flex items-center justify-between gap-2 rounded-lg bg-change-wash py-1.5 pr-1.5 pl-3 text-change">
@@ -260,7 +272,7 @@ export function App() {
             {screen === "databases" && providers.length > 0 && <Databases connections={connections ?? []} providers={providers} unsupported={unsupported} adding={adding} onAdding={setAdding} onChange={refresh} />}
             {screen === "agents" && <Agents onProtection={() => go("protection")} />}
             {screen === "protection" && overview && connections && <Protection overview={overview} connections={connections} onChange={refresh} go={go} />}
-            {screen === "settings" && <Settings version={version} onChange={refresh} onIntro={() => setIntro(true)} onShortcuts={() => setHelp(true)} />}
+            {screen === "settings" && <Settings version={version} look={look} onChange={refresh} onIntro={() => setIntro(true)} onShortcuts={() => setHelp(true)} />}
           </Safe>
         </div>
       </main>

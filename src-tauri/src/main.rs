@@ -7,6 +7,7 @@ mod keychain;
 #[cfg(target_os = "macos")]
 mod menu;
 mod tray;
+mod updates;
 mod view;
 mod who;
 
@@ -213,10 +214,12 @@ fn set_up(app: &AppHandle) -> std::result::Result<(), Box<dyn std::error::Error>
     });
     app.manage(places.clone());
     app.manage(engine.clone());
+    app.manage(updates::Newer::default());
     #[cfg(target_os = "macos")]
     remember_place(app);
     tray::build(app)?;
     watch(app.clone(), engine.clone());
+    updates::keep_looking(app.clone(), engine.clone());
     keep_up(engine.clone(), places, held);
     tauri::async_runtime::spawn(async move {
         // Agents wait for this, so that a new copy is not taken for an old one.
@@ -325,6 +328,8 @@ fn main() {
             commands::show_folder,
             commands::set_zoom,
             commands::open_docs,
+            updates::check_updates,
+            updates::download_update,
             commands::list_agents,
             commands::connect_agent,
             commands::keep_agent_out,

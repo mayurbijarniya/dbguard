@@ -59,6 +59,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
                 "DBGuard",
                 &[
                     &Item::about(app, None, Some(about))?,
+                    &ui("updates", "Check for Updates…", None)?,
                     &line()?,
                     &ui("settings", "Settings…", Some("CmdOrCtrl+,"))?,
                     &line()?,

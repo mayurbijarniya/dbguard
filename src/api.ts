@@ -80,10 +80,11 @@ export interface Unsupported { name: string; why: string }
 export interface Problem { text: string; command: string | null }
 export interface CheckUp { version: string; problems: Problem[] }
 
-export interface Settings { askWho: boolean; paused: boolean; notify: boolean; keepDays: number | null; approvalMinutes: number; keepBackups: number; /** In GB. */ largestCopy: number; welcomed: boolean; projects: string[]; /** Project folder to the id of its database. */ homes: Record<string, string> }
+export interface Settings { askWho: boolean; paused: boolean; notify: boolean; keepDays: number | null; approvalMinutes: number; keepBackups: number; /** In GB. */ largestCopy: number; checkUpdates: boolean; welcomed: boolean; projects: string[]; /** Project folder to the id of its database. */ homes: Record<string, string> }
 export interface Overview {
   settings: Settings; canAskWho: boolean; openAtLogin: boolean;
   dataFolder: string; safetyFolder: string; sizes: { history: number; safety: number; backups: number }; version: string;
+  /** A newer version that was found. */ newer: string | null; /** The file to replace, on Linux. */ appImage: string | null;
 }
 
 export interface Agent {
@@ -174,6 +175,8 @@ export const api = {
   showFolder: (safety: boolean) => invoke<void>("show_folder", { safety }),
   setZoom: (scale: number) => invoke<void>("set_zoom", { scale }),
   openDocs: (id: string) => invoke<void>("open_docs", { id }),
+  checkUpdates: () => invoke<string | null>("check_updates"),
+  downloadUpdate: () => invoke<void>("download_update"),
   agents: () => invoke<Agents>("list_agents"),
   connectAgent: (id: string, on: boolean) => invoke<void>("connect_agent", { id, on }),
   keepAgentOut: (on: boolean) => invoke<void>("keep_agent_out", { on }),

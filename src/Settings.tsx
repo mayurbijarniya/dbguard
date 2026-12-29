@@ -3,10 +3,11 @@ import { FolderOpen, Monitor, Moon, Sun } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, type Overview, type Settings as Values } from "./api";
 import { plural, showSize } from "./format";
+import { Updates } from "./Updates";
 import { readTheme, saveTheme, type Theme } from "./theme";
 import { Button, Choice, Confirm, field, Heading, Notice, Page, Rows, Setting, Toggle } from "./ui";
 
-export function Settings({ version, onChange, onIntro, onShortcuts }: { version: number; onChange: () => void; onIntro: () => void; onShortcuts: () => void }) {
+export function Settings({ version, look, onChange, onIntro, onShortcuts }: { version: number; /** When somebody last asked for a new version, or 0. */ look: number; onChange: () => void; onIntro: () => void; onShortcuts: () => void }) {
   const [now, setNow] = useState<Overview | null>(null);
   const [theme, setTheme] = useState(readTheme);
   const [cleared, setCleared] = useState("");
@@ -101,7 +102,11 @@ export function Settings({ version, onChange, onIntro, onShortcuts }: { version:
             <section>
               <Heading>About</Heading>
               <Rows>
-                <Setting title={`DBGuard ${now.version}`} control={<><Button onClick={onShortcuts}>Keyboard shortcuts</Button><Button onClick={onIntro}>Show the introduction</Button></>} />
+                <Updates now={now} look={look} onChange={onChange} />
+                <Setting title="Look for a new version every day" control={<Toggle label="Look for a new version every day" on={s.checkUpdates} onChange={(checkUpdates) => save({ checkUpdates })} />}>
+                  Asks GitHub for the number of the newest version. Nothing is installed without you.
+                </Setting>
+                <Setting title="Help" control={<><Button onClick={onShortcuts}>Keyboard shortcuts</Button><Button onClick={onIntro}>Show the introduction</Button></>} />
                 <Setting title="Data folder" control={<Button onClick={() => attempt(api.showFolder(false))}><FolderOpen size={16} />Show</Button>}>
                   <span className="selectable break-all">{now.dataFolder}</span>
                 </Setting>

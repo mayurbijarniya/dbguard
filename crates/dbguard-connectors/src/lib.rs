@@ -17,6 +17,7 @@ pub mod sqlite;
 pub mod sqlserver;
 mod tools;
 mod trust;
+pub mod updates;
 
 use std::path::PathBuf;
 

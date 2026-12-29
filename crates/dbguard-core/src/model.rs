@@ -488,6 +488,8 @@ pub struct Settings {
     pub keep_backups: u32,
     /// The largest database that is copied, in GB.
     pub largest_copy: u32,
+    /// Look for a new version of DBGuard once a day.
+    pub check_updates: bool,
     /// The introduction was seen.
     pub welcomed: bool,
     /// Folders that the protection check looks at.
@@ -520,6 +522,7 @@ impl Default for Settings {
             approval_minutes: 5,
             keep_backups: 5,
             largest_copy: 1,
+            check_updates: true,
             welcomed: false,
             projects: Vec::new(),
             homes: BTreeMap::new(),

@@ -1,6 +1,6 @@
 export const MAC = typeof navigator !== "undefined" && /Mac/.test(navigator.platform);
 
-const WINDOWS = typeof navigator !== "undefined" && /Win/.test(navigator.platform);
+export const WINDOWS = typeof navigator !== "undefined" && /Win/.test(navigator.platform);
 
 export const COMPUTER = MAC ? "Mac" : "computer";
 /** Where DBGuard waits while its window is closed. */

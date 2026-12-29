@@ -27,6 +27,7 @@ use tauri_plugin_opener::OpenerExt;
 
 use crate::{
     Places,
+    updates::{self, Newer},
     view::{ChangeView, ConnectionView, Page, Rows, rows, view},
     who,
 };
@@ -34,7 +35,7 @@ use crate::{
 /// For the first screen, its counts and the command palette.
 const NEWEST: usize = 200;
 
-type Reply<T> = std::result::Result<T, String>;
+pub type Reply<T> = std::result::Result<T, String>;
 type App<'a> = State<'a, Arc<Engine>>;
 
 fn reply<T>(result: Result<T>) -> Reply<T> {
@@ -407,10 +408,19 @@ pub struct Overview {
     /// Bytes on this disk.
     sizes: Sizes,
     version: &'static str,
+    /// A newer version that was found.
+    newer: Option<String>,
+    /// The file of an AppImage. No installer replaces it.
+    app_image: Option<PathBuf>,
 }
 
 #[tauri::command]
-pub fn overview(app: AppHandle, engine: App, places: State<Places>) -> Reply<Overview> {
+pub fn overview(
+    app: AppHandle,
+    engine: App,
+    places: State<Places>,
+    newer: State<Newer>,
+) -> Reply<Overview> {
     Ok(Overview {
         settings: reply(engine.settings())?,
         can_ask_who: who::available(),
@@ -419,6 +429,8 @@ pub fn overview(app: AppHandle, engine: App, places: State<Places>) -> Reply<Ove
         safety_folder: places.safety.clone(),
         sizes: engine.sizes(),
         version: env!("CARGO_PKG_VERSION"),
+        newer: newer.get(),
+        app_image: updates::app_image(),
     })
 }
 
@@ -474,7 +486,7 @@ pub fn set_zoom(window: tauri::WebviewWindow, scale: f64) -> Reply<()> {
 }
 
 /// Opens a folder or a page in the program that the system uses for it.
-fn open_outside(app: &AppHandle, what: &str) -> Reply<()> {
+pub fn open_outside(app: &AppHandle, what: &str) -> Reply<()> {
     #[cfg(target_os = "linux")]
     {
         let _ = app;
