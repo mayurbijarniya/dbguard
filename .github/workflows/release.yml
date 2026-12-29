@@ -100,6 +100,16 @@ jobs:
         run: |
           Start-Process release/DBGuard-windows-x64-setup.exe -ArgumentList '/S' -Wait
           node scripts/smoke.mjs "$env:LOCALAPPDATA/DBGuard/dbguard-app.exe"
+          # An update has to replace the agents' program, also while it runs.
+          $program = "$env:LOCALAPPDATA/DBGuard/dbguard-mcp.exe"
+          $new = (Get-FileHash $program).Hash
+          Copy-Item "$env:SystemRoot/System32/PING.EXE" $program -Force
+          $old = Start-Process $program -ArgumentList '-t', '127.0.0.1' -PassThru
+          Start-Sleep 2
+          if ($old.HasExited) { throw 'The old program did not run.' }
+          Start-Process release/DBGuard-windows-x64-setup.exe -ArgumentList '/S' -Wait
+          if (-not $old.HasExited) { throw 'The old program still runs.' }
+          if ((Get-FileHash $program).Hash -ne $new) { throw 'The old program is still there.' }
       - name: Try it on Linux
         if: runner.os == 'Linux'
         run: |
