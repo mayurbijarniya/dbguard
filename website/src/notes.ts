@@ -1,16 +1,17 @@
 /** Release notes are Markdown from GitHub. Only headings, lists, bold, code and links are read, and
  *  everything becomes text nodes, so nothing in them can run. */
-export type Part = { text: string; look?: "strong" | "code"; to?: string };
+export type Part = { text: string; look?: "strong" | "em" | "code"; to?: string };
 export type Block = { kind: "h3" | "p"; parts: Part[] } | { kind: "ul"; items: Part[][] };
 
 export function parts(line: string): Part[] {
   const found: Part[] = [];
-  const mark = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(https:\/\/[^\s)]+)/g;
+  const mark = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(https:\/\/[^\s)]+)|\*([^*\s][^*]*)\*/g;
   let end = 0;
   for (const m of line.matchAll(mark)) {
     if (m.index > end) found.push({ text: line.slice(end, m.index) });
     if (m[1]) found.push({ text: m[1], look: "strong" });
     else if (m[2]) found.push({ text: m[2], look: "code" });
+    else if (m[6]) found.push({ text: m[6], look: "em" });
     else found.push({ text: m[3] ?? m[5]!.replace("https://", ""), to: m[4] ?? m[5]! });
     end = m.index + m[0].length;
   }
@@ -51,11 +52,25 @@ function draw(into: HTMLElement, list: Part[]) {
   return into;
 }
 
+function element(b: Block) {
+  if (b.kind !== "ul") return draw(document.createElement(b.kind), b.parts);
+  const list = document.createElement("ul");
+  list.append(...b.items.map((i) => draw(document.createElement("li"), i)));
+  return list;
+}
+
+/** Each heading becomes one closed row, so that long notes stay short until somebody opens them. */
 export function show(markdown: string, into: HTMLElement) {
-  into.replaceChildren(...blocks(markdown).map((b) => {
-    if (b.kind !== "ul") return draw(document.createElement(b.kind), b.parts);
-    const list = document.createElement("ul");
-    list.append(...b.items.map((i) => draw(document.createElement("li"), i)));
-    return list;
-  }));
+  const found: HTMLElement[] = [];
+  let body: HTMLElement | null = null;
+  for (const b of blocks(markdown)) {
+    if (b.kind === "h3") {
+      const row = document.createElement("details"), title = document.createElement("summary");
+      body = document.createElement("div");
+      row.append(draw(title, b.parts), body);
+      found.push(row);
+    } else if (body) body.append(element(b));
+    else found.push(element(b));
+  }
+  into.replaceChildren(...found);
 }

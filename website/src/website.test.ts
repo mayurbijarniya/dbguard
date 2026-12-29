@@ -51,6 +51,12 @@ test("reads the changelog's own style", () => {
   ]);
 });
 
+test("reads words in italics, and leaves patterns alone", () => {
+  expect(parts("*Ask* uses `*email*` for 2 * 3 * 4")).toEqual([
+    { text: "Ask", look: "em" }, { text: " uses " }, { text: "*email*", look: "code" }, { text: " for 2 * 3 * 4" },
+  ]);
+});
+
 test("the build makes the files that the website links to", () => {
   const scripts = ["scripts/build.mjs", "scripts/build-app.sh"].map((f) => readFileSync(f, "utf8")).join("");
   for (const { file: name, chip } of DOWNLOADS) {
