@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- DBGuard looks for a new version once a day and shows how to replace the old one. It asks GitHub for the
+  newest number and sends nothing about you. You can turn it off, and also look by hand under **Settings**.
+- Windows: an update also replaces the program that agents use while an agent has it open.
 - MySQL: the private copy now follows links in the same way as the real server. Before, a preview could
   be wrong for servers that use the older way, and approving it was then refused.
 - MySQL: a warning when the server itself will leave linked rows behind.

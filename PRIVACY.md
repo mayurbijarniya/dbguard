@@ -1,12 +1,16 @@
 # Privacy
 
 DBGuard runs on your computer. It has no account and no server of its own. It does not count how you use
-it, send reports, or look for updates.
+it or send reports.
 
 ## What it connects to
 
 - The databases you add, and the SSH, AWS, Google or Microsoft programs you choose to reach them with.
 - Neon and PlanetScale, with the key you enter, to make the copies for previews there.
+- GitHub, once a day and when you press **Check for updates**, to read the number of the newest version.
+  The request says "DBGuard" and nothing else: not your version, and nothing about you or your data. Like
+  every website, GitHub sees your internet address. Turn it off under **Settings**, *Look for a new version
+  every day*. A download starts only when you press the button, in your browser.
 
 ## What stays on your computer
 

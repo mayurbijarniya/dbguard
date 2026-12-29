@@ -49,6 +49,20 @@ undone, only restored from a backup, and MySQL and MariaDB save a migration step
 There is no automatic approval, not even for local databases. A rule that says yes for you is exactly what
 an agent would look for.
 
+## How fast it is
+
+| Preview of a change | Time |
+|---|---|
+| SQLite, 1,000,000 rows | 0.16 s |
+| MongoDB, 1,000,000 documents | 2.2 s |
+| PostgreSQL, 1,000,000 rows | 3.5 s |
+| MySQL, 1,000,000 rows | 14.6 s |
+| MariaDB, 1,000,000 rows | 17.3 s |
+
+Measured on a MacBook Air M1 with 8 GB of memory. In the same tests, the preview showed the exact effect
+in 350 of 350 linked changes, and Undo brought back the exact data in 449 of 449.
+SQL Server is slower, and was measured only up to 10,000 rows. [See all results and how to repeat them](docs/BENCHMARKS.md)
+
 ## Install
 
 | System | Download | Then |
@@ -70,6 +84,9 @@ Then open DBGuard. A short introduction offers a made-up shop to try.
 1. Add a database. The app says what a preview needs, such as PostgreSQL's own programs.
 2. Connect your agent with one click under **Agents**, and start it again.
 3. Ask as usual: *"Use DBGuard to delete the inactive customers in shop."*
+
+DBGuard looks for a new version once a day and tells you. The new one takes the place of the old one, and
+your databases, history and settings stay. [How to update](docs/USAGE.md#update)
 
 Something does not work? Please [report it](https://github.com/mayurbijarniya/dbguard/issues).
 [See how the systems differ](docs/LIMITATIONS.md#differences-between-systems)

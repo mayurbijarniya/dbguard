@@ -109,3 +109,21 @@ On Windows and Linux, use Ctrl where a Mac has ⌘.
 | ⌘/ | List all keys |
 
 Approve has none on purpose.
+
+## Update
+
+DBGuard looks for a new version once a day and shows it at the bottom of the sidebar. **Settings**, then
+**Check for updates** looks at once. It then offers the download and shows the steps for your system. Your
+databases, history and settings stay.
+
+The new version has to take the place of the old one:
+
+| System | How |
+|---|---|
+| macOS | Quit DBGuard, drag the new one into Applications and choose **Replace**. Then run `xattr -cr /Applications/DBGuard.app` once |
+| Windows | Open the installer and choose **Do not uninstall**. It closes DBGuard and replaces it |
+| Linux, deb or rpm | Quit DBGuard and install the package. It replaces the old version |
+| Linux, AppImage | Quit DBGuard and put the new file in the place of the old one, under the same name |
+
+Start your agents again afterwards, so that they use the new version too. Version 0.1.0 cannot look for new
+versions yet: download the next one once from the [website](https://dbguard.mayur.app/#download).
