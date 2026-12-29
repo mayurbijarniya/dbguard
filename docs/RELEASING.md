@@ -10,11 +10,11 @@ about half an hour and costs nothing for a public repository.
    `mayurbijarniya.github.io`. Then enter `dbguard.mayur.app` under **Settings > Pages > Custom domain**,
    and turn on **Enforce HTTPS** when GitHub offers it.
 3. **Film.** It is too large for the code, so it lives in a branch of its own that shares no history
-   with `main`. Run this in a new, empty folder that holds only `dbguard-launch.mp4`:
+   with `main`. Run this in a new, empty folder that holds only `dbguard-film.mp4`:
 
    ```sh
    git init -b media
-   git add dbguard-launch.mp4
+   git add dbguard-film.mp4
    git commit -m "Add the launch film"
    git push https://github.com/mayurbijarniya/dbguard.git media
    ```
