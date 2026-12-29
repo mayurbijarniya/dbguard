@@ -82,6 +82,7 @@ To build it yourself, see [Contributing](CONTRIBUTING.md#build-it).
 |---|---|
 | [Using DBGuard](docs/USAGE.md) | Agents, limits, backups, migrations and keys |
 | [Databases](docs/DATABASES.md) | Services, ways to connect, and what previews need |
+| [Benchmarks](docs/BENCHMARKS.md) | How fast it is, what it needs, and how it was measured |
 | [Limitations](docs/LIMITATIONS.md) | What DBGuard cannot do. Read this before you trust it |
 | [Recovery](docs/RECOVERY.md) | What to do when something went wrong |
 | [Security](SECURITY.md) and [privacy](PRIVACY.md) | What it protects against, and where your data goes |

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- MySQL: the private copy now follows links in the same way as the real server. Before, a preview could
+  be wrong for servers that use the older way, and approving it was then refused.
+- MySQL: a warning when the server itself will leave linked rows behind.
+- SQL Server: previews no longer fail when one step takes longer than 30 seconds.
+- After a crash in the first seconds of a preview, no program for MySQL or MariaDB keeps running.
+- [Benchmarks](docs/BENCHMARKS.md) that anyone can repeat.
+
 ## 0.1.0
 
 The first version.
