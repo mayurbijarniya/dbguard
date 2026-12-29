@@ -1137,6 +1137,10 @@ impl SqlServer {
             config.port(port);
             config.database(database);
             config.application_name("DBGuard");
+            // Copying and comparing a large database takes longer than the 30
+            // seconds that the driver allows for one answer. A preview has its own
+            // limit, and `alive` notices a server that is gone.
+            config.command_timeout(None);
             let password = self.password.as_deref().unwrap_or_default();
             config.authentication(match t.auth {
                 Auth::Azure => AuthMethod::aad_token(password),
