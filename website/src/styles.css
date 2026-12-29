@@ -82,10 +82,29 @@ h1 { max-width: 16ch; margin-inline: auto; font-size: clamp(42px, 7.4vw, 92px); 
 .button:hover { transform: translateY(-3px); }
 .button:active { transform: scale(.97); }
 .button svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.plain { color: #fff; padding-block: 12px; }
+.plain, .needs a { color: #fff; }
+.plain { padding-block: 12px; }
+.needs a { display: inline-block; padding-block: 8px; }
 .words > .needs { margin-top: 16px; font-size: 15px; }
 .tilt { margin-top: clamp(44px, 6vw, 76px); perspective: 1400px; }
 .window { width: 100%; border-radius: 18px; background: var(--page); box-shadow: 0 0 0 1px light-dark(#0a1a4d26, #ffffff24), 0 30px 60px -30px #000b; transform-origin: 50% 0; }
+
+/* 312 people: chosen by a loose filter, and still there in the end. Without scripts or motion it is one still picture. */
+@property --n { syntax: "<integer>"; inherits: false; initial-value: 312; }
+main > .wall { padding-block: 0; background: #0b0d12; color: #fff; }
+.hold { display: flex; flex-direction: column; gap: clamp(26px, 5vh, 56px); padding: clamp(90px, 13vh, 130px) 0 clamp(20px, 4vh, 40px); }
+.lines { display: grid; gap: 26px; width: min(1160px, 100% - 40px); margin-inline: auto; text-align: center; }
+.line b { display: block; font-size: clamp(34px, 5.6vw, 72px); line-height: 1.04; letter-spacing: -0.045em; font-weight: 600; text-wrap: balance; }
+.line span { display: block; max-width: 46ch; margin: 16px auto 0; color: #b4bac6; font-size: clamp(17px, 1.7vw, 20px); text-wrap: balance; }
+.line i { font-style: normal; font-weight: 600; color: #ff8b84; }
+.people { flex: 1; display: grid; grid-template-rows: repeat(12, minmax(16px, 1fr)); min-height: 230px; margin-inline: clamp(8px, 1.4vw, 20px); }
+.people i { position: relative; background: #252932; -webkit-mask: var(--cell) 0 0 / calc(100% / 26) 100%; mask: var(--cell) 0 0 / calc(100% / 26) 100%;
+  --cell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 30' preserveAspectRatio='none'%3E%3Crect x='3' y='3' width='44' height='24' rx='6'/%3E%3C/svg%3E"); }
+.people i::before, .people i::after { content: ""; position: absolute; inset: 0; background: #d63a33; }
+.people i::before { background: #3a66f2; clip-path: inset(0 100% 0 0); }
+.count { text-align: center; color: #b4bac6; font-size: 18px; font-variant-numeric: tabular-nums; }
+.count b { color: #fff; font-size: 30px; font-weight: 600; letter-spacing: -0.03em; }
+.count b::before { counter-reset: n round(var(--n), 1); content: counter(n); }
 
 /* The story: the steps scroll, the picture stays and follows them. */
 .story { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(28px, 6vw, 88px); margin-top: 40px; }
@@ -127,11 +146,14 @@ h1 { max-width: 16ch; margin-inline: auto; font-size: clamp(42px, 7.4vw, 92px); 
 [data-step="4"] .copy { transform: translate(5cqw, 4cqh) scale(.94); opacity: 0; }
 [data-step="4"] .real .old { background: #e6edff; color: #1b3fb4; }
 
-main > .film { padding-top: 0; }
 .film h2 { text-align: center; margin-bottom: 36px; }
 .film .screen { position: relative; }
-/* The whole picture is the button. The play mark is part of the picture. */
-.film button { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 24px; background: none; cursor: pointer; }
+/* The whole picture is the button. */
+.film button { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; border: 0; border-radius: 24px; background: #0b0d1240; cursor: pointer; transition: background-color .3s; }
+.film button svg { width: clamp(72px, 9vw, 116px); padding: clamp(20px, 2.6vw, 34px); border-radius: 50%; background: #fff; fill: #1b3fb4; box-shadow: 0 18px 50px -12px #000c; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.film button:hover { background: #0b0d1200; }
+.film button:hover svg { transform: scale(1.09); }
+.film button:active svg { transform: scale(.96); }
 .film video { width: 100%; border-radius: 24px; background: #0b1020; }
 
 /* Large cards that stack on each other. */
@@ -146,7 +168,7 @@ main > .film { padding-top: 0; }
 .night { background: light-dark(#0b0d12, #050608); color: #fff; }
 @media (min-width: 861px) and (min-height: 730px) {
   .card { position: sticky; top: 96px; }
-  .card:nth-child(2) { top: 110px; } .card:nth-child(3) { top: 124px; }
+  .card:nth-child(2) { top: 108px; } .card:nth-child(3) { top: 120px; } .card:nth-child(4) { top: 132px; }
 }
 
 .with { background: var(--sunken); }
@@ -198,9 +220,11 @@ main > .film { padding-top: 0; }
 .split div > p:last-child:not(details p) { margin-top: 16px; }
 main > #new, main > #questions { padding-top: 0; }
 .notes { color: var(--soft); }
-.notes h3 { color: var(--ink); margin-top: 24px; }
-.notes > :first-child { margin-top: 0; }
-.notes ul { list-style: disc; padding-left: 22px; margin-top: 8px; }
+.notes summary { color: var(--ink); }
+.notes details > div { padding: 0 24px 22px; }
+.notes > p { margin-bottom: 8px; }
+.notes ul { list-style: disc; padding-left: 20px; }
+.notes li + li { margin-top: 6px; }
 .notes code { font: 0.9em var(--mono); }
 .questions { interpolate-size: allow-keywords; display: grid; gap: 10px; }
 details { border-radius: 22px; background: var(--sunken); }
@@ -268,19 +292,41 @@ footer .small { margin-top: 20px; font-size: 15px; color: #dfe7ff; }
     .hero .window { animation: flat linear both; animation-timeline: scroll(); animation-range: 0 620px; }
     .rise, .logos, .tabs, .questions { animation: up linear both; animation-timeline: view(); animation-range: entry 0% cover 24%; }
     .film .screen { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    /* The scene stays while three screens of scrolling move it on: asked, marked, saved. */
+    .wall { height: 340vh; view-timeline: --wall; }
+    .hold { position: sticky; top: 0; height: 100vh; height: 100svh; }
+    .line { grid-area: 1 / 1; animation: say linear both; animation-timeline: --wall; }
+    .one { animation-name: say-first; animation-range: contain 0% contain 24%; }
+    .two { animation-range: contain 22% contain 66%; }
+    .three { animation-name: say-last; animation-range: contain 64% contain 74%; }
+    .people i::before, .people i::after, .count b::before, .count { animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --wall; }
+    .people i::after { animation-name: mark, save; animation-timing-function: steps(26); animation-fill-mode: both, forwards; animation-timeline: --wall, --wall;
+      animation-range: contain calc(16% + var(--r) * .7%) contain calc(36% + var(--r) * .7%), contain calc(58% + var(--r) * .7%) contain calc(76% + var(--r) * .7%); }
+    .people i::before { animation-name: keep; animation-fill-mode: both; animation-timing-function: steps(26); animation-range: contain calc(58% + var(--r) * .7%) contain calc(76% + var(--r) * .7%); }
+    .count { animation-name: tell; animation-range: contain 16% contain 20%; }
+    .count b::before { animation-name: count; animation-range: contain 16% contain 84%; }
     .hero .rows, footer .rows { view-timeline: --rows; }
     footer .rows i { animation: across linear both; animation-timeline: --rows; }
     footer .rows i:nth-child(even) { --by: 260px; }
     @media (min-width: 861px) and (min-height: 730px) {
       .cards { view-timeline: --cards; }
-      .card:not(:last-child) { animation: back-off linear both; animation-timeline: --cards; animation-range: exit-crossing 0% exit-crossing 34%; }
-      .card:nth-child(2) { --to: .97; animation-range: exit-crossing 34% exit-crossing 67%; }
+      .card:not(:last-child) { animation: back-off linear both; animation-timeline: --cards; animation-range: exit-crossing 0% exit-crossing 25%; }
+      .card:nth-child(2) { --to: .96; animation-range: exit-crossing 25% exit-crossing 50%; }
+      .card:nth-child(3) { --to: .98; animation-range: exit-crossing 50% exit-crossing 75%; }
     }
   }
 }
 @keyframes up { from { opacity: 0; transform: translateY(44px); } }
 @keyframes slide { from { transform: translateX(var(--from, -260px)); } }
 @keyframes across { from { transform: translateX(var(--by, -260px)); } to { transform: translateX(calc(var(--by, -260px) * -1)); } }
+@keyframes say-first { 0%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px); } }
+@keyframes say-last { from { opacity: 0; transform: translateY(40px); } }
+@keyframes say { 0% { opacity: 0; transform: translateY(40px); } 14%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px); } }
+@keyframes mark { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes save { from { clip-path: inset(0); } to { clip-path: inset(0 0 0 100%); } }
+@keyframes keep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes tell { from { opacity: 0; } }
+@keyframes count { 0%, 100% { --n: 0; } 41%, 62% { --n: 312; } }
 @keyframes flat { from { transform: rotateX(20deg) scale(.95); } }
 @keyframes grow { from { transform: scale(.8); } }
 @keyframes back-off { to { transform: scale(var(--to, .94)); } }

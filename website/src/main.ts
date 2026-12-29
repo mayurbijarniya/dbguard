@@ -116,6 +116,8 @@ async function film() {
   const there = await fetch(source, { method: "HEAD" }).then((r) => r.ok && !!r.headers.get("content-type")?.startsWith("video/"), () => false);
   if (!there) return;
   video.controls = false;
+  const watch = one("#watch");
+  if (watch) watch.hidden = false;
   button.addEventListener("click", () => {
     button.remove();
     video.controls = true;
@@ -137,10 +139,11 @@ function crossing(parts: HTMLElement[], line: number, tell: (part: HTMLElement, 
 function header() {
   const top = one(".top"), menu = one("#menu");
   if (!top) return;
-  const words = one(".words"), end = one("footer"), line = 45;
+  const words = one(".words"), wall = one("#wall"), end = one("footer"), line = 45;
   let last = scrollY;
   const scrolled = () => {
-    const blue = (words?.getBoundingClientRect().bottom ?? 0) > line || (end?.getBoundingClientRect().top ?? line) < line;
+    const dark = wall?.getBoundingClientRect();
+    const blue = (!!dark && dark.top < line && dark.bottom > line) || (words?.getBoundingClientRect().bottom ?? 0) > line || (end?.getBoundingClientRect().top ?? line) < line;
     top.dataset.over = blue ? "blue" : "page";
     top.toggleAttribute("data-scrolled", scrollY > 40);
     // It makes room while you read on, and comes back as soon as you scroll up.

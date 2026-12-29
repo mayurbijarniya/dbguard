@@ -24,13 +24,16 @@ const logos = (kind: keyof typeof LOGOS) => LOGOS[kind].map(([name, l]) =>
 const CUSTOMERS = [["Ana Costa", "2026-11-02"], ["Ben Okafor", "2022-03-14"], ["Chloe Martin", "2026-12-01"], ["Dev Shah", "2021-08-30"], ["Elin Berg", "2026-09-19"], ["Farid Aziz", "2023-05-06"], ["Grace Kim", "2026-12-20"]] as const;
 const rows = CUSTOMERS.map(([name, last], i) => `<p${last < "2024-01-01" ? ` class="old" style="--i:${i}"` : ""}><span>${name}</span><span>${last}</span></p>`).join("");
 
+/** The 312 people in the scene with the test users: 12 rows of 26. */
+const people = Array.from({ length: 12 }, (_, i) => `<i style="--r:${(i * 5) % 12}"></i>`).join("");
+
 /** Fills the pages while they are built, so that they are complete without scripts. */
 const fill: Plugin = {
   name: "fill",
   transformIndexHtml: { order: "pre", handler: (html) => html.replace(/\{\{(\w+)(?::(\w+))?\}\}/g, (all, what: string, of: string) => {
     if (what === "downloads") return DOWNLOADS.filter((d) => d.system === (of as System)).map(row).join("");
     if (what === "logos") return logos(of as keyof typeof LOGOS);
-    const simple: Record<string, string> = { site: SITE, github: GITHUB, version, rows, year: String(new Date().getFullYear()) };
+    const simple: Record<string, string> = { site: SITE, github: GITHUB, version, rows, people, year: String(new Date().getFullYear()) };
     const value = simple[what];
     if (value === undefined) throw new Error(`${all} is not known`);
     return value;

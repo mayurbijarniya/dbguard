@@ -55,15 +55,37 @@
       <p>DBGuard tries every database change on a private copy, shows you each row, and saves nothing until you approve.</p>
       <div class="actions">
         <a class="button" id="get" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/></svg><span id="get-text" data-word>Download DBGuard</span></a>
-        <a class="plain" id="other" href="#download">All downloads</a>
+        <a class="plain" id="watch" href="#film" hidden>Watch the film</a>
       </div>
-      <p class="needs" id="needs">Free, for macOS, Windows and Linux</p>
+      <p class="needs"><span id="needs">Free, for macOS, Windows and Linux</span><br><a id="other" href="#download">All downloads</a></p>
     </div>
     <div class="wide tilt">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="/images/approve-dark.webp">
         <img class="window" src="/images/approve-light.webp" width="1920" height="1230" fetchpriority="high" alt="DBGuard shows a waiting change by Claude Code: 25 customers and 12 orders would be deleted, and 6 reviews changed, on a production database. The buttons are Approve and Reject.">
       </picture>
+    </div>
+  </section>
+
+  <section class="wall" id="wall">
+    <div class="hold">
+      <div class="lines">
+        <p class="line one"><b>“Delete the test users.”</b> <span>One short request to your agent.</span></p>
+        <p class="line two"><b>Its filter matches 312 people.</b> <span>Four are tests. The others are customers such as con<i>test</i>@ and la<i>test</i>@.</span></p>
+        <p class="line three"><b>You see it, and reject it.</b> <span>It ran only on a copy. All 312 are still there.</span></p>
+      </div>
+      <div class="people" aria-hidden="true">{{people}}</div>
+      <p class="count" aria-hidden="true"><b></b> would be deleted</p>
+    </div>
+  </section>
+
+  <section class="film" id="film" hidden>
+    <div class="wide">
+      <h2>See the whole story in a minute</h2>
+      <div class="screen">
+        <video controls preload="none" playsinline poster="/images/film.webp" width="1920" height="1080"><source src="/dbguard-film.mp4" type="video/mp4"></video>
+        <button type="button" aria-label="Play the film, 65 seconds with sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7Z"/></svg></button>
+      </div>
     </div>
   </section>
 
@@ -83,21 +105,11 @@
         </div>
       </div>
       <ol class="steps">
-        <li><h3>You talk to your agent as always</h3><p>It writes the statement and sends it to DBGuard through MCP, the common way for agents to use tools. Nothing has run yet.</p></li>
-        <li><h3>DBGuard runs it on a private copy</h3><p>Then it compares every row and marks what would be lost. You also see what happens in linked tables, which the statement never names.</p></li>
+        <li><h3>You talk to your agent as always</h3><p>It writes the statement and sends it to DBGuard. Nothing has run yet.</p></li>
+        <li><h3>DBGuard runs it on a private copy</h3><p>Then it marks every row that would be lost, also in linked tables that the statement never names.</p></li>
         <li><h3>You decide</h3><p>Approve with Touch ID, Windows Hello or your password. If the data has moved on since the preview, nothing is saved.</p></li>
         <li><h3>Changed your mind? Undo.</h3><p>The original rows were kept, so they can go back to where they were.</p></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="film" id="film" hidden>
-    <div class="wide">
-      <h2>Watch it in under a minute</h2>
-      <div class="screen">
-        <video controls preload="none" playsinline poster="/images/film.webp" width="1920" height="1080"><source src="/dbguard-launch.mp4" type="video/mp4"></video>
-        <button type="button" aria-label="Play the film, 44 seconds with sound"></button>
-      </div>
     </div>
   </section>
 
@@ -105,15 +117,19 @@
     <h2 class="rise">Made for the day something goes wrong</h2>
     <div class="cards">
       <article class="card blue">
-        <div><h3>Every change is on record</h3><p>See which agent asked, and what you decided. The original rows are kept, encrypted, on your computer. If somebody changed one of them since, undo refuses and does not overwrite their work.</p></div>
+        <div><h3>Every change is on record</h3><p>See which agent asked and what you decided. The original rows stay on your computer, encrypted, so you can undo.</p></div>
         <picture><source media="(prefers-color-scheme: dark)" srcset="/images/history-dark.webp"><img loading="lazy" src="/images/history-light.webp" width="1440" height="1000" alt="The history lists applied, rejected, undone and blocked changes from three agents."></picture>
       </article>
       <article class="card pale">
-        <div><h3>Migrations, before they hurt</h3><p>Prisma, Drizzle, Supabase or plain SQL. See each table, column and index that a migration adds or removes, and every value it would lose. A backup is made and checked first.</p></div>
-        <picture><source media="(prefers-color-scheme: dark)" srcset="/images/migration-dark.webp"><img loading="lazy" src="/images/migration-light.webp" width="1440" height="1000" alt="A migration by Codex would add one table, one column and one index. The risk is low, and undo was tried on the copy."></picture>
+        <div><h3>A backup that is proven to work</h3><p>Each one is restored once and compared, value by value, before it counts. By hand, before a change, or on a schedule.</p></div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/images/backups-dark.webp"><img loading="lazy" src="/images/backups-light.webp" width="1440" height="987" alt="Two backups of the shop database. Each was restored once, and every value was the same."></picture>
       </article>
       <article class="card night">
-        <div><h3>It looks for the back door</h3><p>A password in a project file lets an agent go around every guard. Protection reads your projects and agent settings, and tells you what to close.</p></div>
+        <div><h3>Migrations, before they hurt</h3><p>Prisma, Drizzle, Supabase or plain SQL. See each table and column that comes or goes, and every value you would lose.</p></div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/images/migration-dark.webp"><img loading="lazy" src="/images/migration-light.webp" width="1440" height="1000" alt="A migration by Codex would add one table, one column and one index. The risk is low, and undo was tried on the copy."></picture>
+      </article>
+      <article class="card blue">
+        <div><h3>It looks for the back door</h3><p>A password in a project file lets an agent go around every guard. DBGuard finds it and tells you what to close.</p></div>
         <picture><source media="(prefers-color-scheme: dark)" srcset="/images/protection-dark.webp"><img loading="lazy" src="/images/protection-light.webp" width="1440" height="1000" alt="The Protection screen says that there are no known gaps, and lists what is in place."></picture>
       </article>
     </div>
@@ -179,7 +195,7 @@
 
   <section class="wide split" id="new">
     <div><h2 id="notes-title">Release notes</h2><p><a href="{{github}}/releases">All versions on GitHub</a></p></div>
-    <div id="notes" class="notes">The notes of the newest version are on GitHub.</div>
+    <div id="notes" class="notes questions">The notes of the newest version are on GitHub.</div>
   </section>
 
   <section class="wide split" id="questions">
