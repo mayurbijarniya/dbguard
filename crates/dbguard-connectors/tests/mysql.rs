@@ -447,6 +447,36 @@ async fn the_copy_follows_links_like_the_original() {
     }
 }
 
+/// The first seconds of a preview, before there is a server that could be asked
+/// to stop. MySQL's own program for this never ends when its folder is gone.
+async fn a_crash_while_the_copy_is_set_up_leaves_nothing(flavor: Flavor) {
+    let shop = Shop::new(flavor, SHOP).await;
+    let copies = shop.dir.path().join("copies");
+    fs::create_dir_all(&copies).unwrap();
+    for wait in [100, 400, 900] {
+        let folder = TempDir::with_prefix_in("dbguard-copy-", &copies).unwrap();
+        let left = folder.path().to_owned();
+        let work = tokio::task::spawn_blocking(move || LocalServer::start_in(flavor, folder));
+        tokio::time::sleep(Duration::from_millis(wait)).await;
+        let problems = shop.engine.remove_leftovers().await.unwrap();
+        assert!(problems.is_empty(), "after {wait} ms: {problems:?}");
+        #[cfg(unix)]
+        {
+            let list = std::process::Command::new("ps")
+                .args(["-axww", "-o", "command="])
+                .output()
+                .unwrap();
+            let list = String::from_utf8_lossy(&list.stdout).into_owned();
+            let name = left.file_name().unwrap().to_string_lossy().into_owned();
+            let running = list.lines().find(|line| line.contains(&name));
+            assert_eq!(running, None, "after {wait} ms");
+        }
+        let ended = tokio::time::timeout(Duration::from_secs(5), work).await;
+        assert!(ended.is_ok(), "it still runs, after {wait} ms");
+        assert!(!left.exists(), "after {wait} ms");
+    }
+}
+
 macro_rules! on_both {
     ($($name:ident),+ $(,)?) => {
         mod mysql { $(#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -461,5 +491,6 @@ on_both!(
     undo_never_overwrites_newer_edits,
     values_links_and_defaults_survive_apply_and_undo,
     hidden_triggers_and_crashes_are_handled,
+    a_crash_while_the_copy_is_set_up_leaves_nothing,
     links_in_a_circle_are_measured_and_undone,
 );

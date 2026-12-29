@@ -210,18 +210,49 @@ pub fn command_line(pid: &str) -> String {
     )
 }
 
-/// Stops a server that outlived a crash. The process must have been started
-/// from `folder`, because its old number may now belong to another program.
-pub fn stop_leftover(folder: &Path) {
-    let Ok(pid) = std::fs::read_to_string(folder.join(PID_FILE)) else {
-        return; // no server like this, or already stopped
+/// The programs that were started with this folder in their command.
+fn started_in(folder: &Path) -> Vec<String> {
+    let folder = folder.to_string_lossy();
+    let output = if cfg!(windows) {
+        let list = "Get-CimInstance Win32_Process | ForEach-Object \
+                    { \"$($_.ProcessId) $($_.CommandLine)\" }";
+        program("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-Command", list])
+            .output()
+    } else {
+        program("ps")
+            .args(["-axww", "-o", "pid=,command="])
+            .output()
     };
-    let pid = pid.trim();
-    if command_line(pid).contains(&*folder.to_string_lossy()) {
-        let _ = match cfg!(windows) {
-            true => program("taskkill").args(["/F", "/PID", pid]).output(),
-            false => program("kill").args(["-9", pid]).output(),
-        };
-        std::thread::sleep(Duration::from_millis(200));
+    let Ok(output) = output else {
+        return Vec::new();
+    };
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .filter(|line| line.contains(&*folder))
+        .filter_map(|line| line.split_whitespace().next())
+        .filter(|pid| pid.bytes().all(|b| b.is_ascii_digit()))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Stops what outlived a crash: the server, and also the programs that fill its
+/// folder before it starts. They have no file with their number, and MySQL's
+/// never ends when the folder is gone. The folder's name is random, so no other
+/// program has it in its command.
+pub fn stop_leftover(folder: &Path) {
+    // Again, because a script may have started its next step meanwhile.
+    for _ in 0..10 {
+        let left = started_in(folder);
+        if left.is_empty() {
+            return;
+        }
+        for pid in left {
+            let _ = match cfg!(windows) {
+                true => program("taskkill").args(["/F", "/PID", &pid]).output(),
+                false => program("kill").args(["-9", &pid]).output(),
+            };
+        }
+        std::thread::sleep(Duration::from_millis(100));
     }
 }
