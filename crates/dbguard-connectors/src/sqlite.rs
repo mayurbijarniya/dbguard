@@ -163,6 +163,16 @@ fn read_row(row: &rusqlite::Row, from: usize, count: usize) -> Result<Row> {
         .collect()
 }
 
+/// Copies a whole database into a new file, as it is at one moment, while other
+/// programs keep using it.
+pub fn copy(real: &Db, file: &Path) -> Result<Db> {
+    let mut copy = Db::open(file).sql()?;
+    Backup::new(real, &mut copy)
+        .and_then(|b| b.run_to_completion(1000, Duration::from_millis(1), None))
+        .sql()?;
+    Ok(copy)
+}
+
 impl Sqlite {
     pub fn new(path: impl Into<PathBuf>, copies: impl Into<PathBuf>) -> Self {
         Self {
@@ -212,10 +222,7 @@ impl Sqlite {
         // Deleted when `folder` goes out of scope, even if `?` returns early.
         let folder = tempfile::TempDir::with_prefix_in(COPY_PREFIX, &self.copies)?;
         let result = (|| {
-            let mut copy = Db::open(folder.path().join("copy.db")).sql()?;
-            Backup::new(&real, &mut copy)
-                .and_then(|b| b.run_to_completion(1000, Duration::from_millis(1), None))
-                .sql()?;
+            let mut copy = copy(&real, &folder.path().join("copy.db"))?;
             prepare(&copy)?;
             if let (Some(migration), Some(known)) = (change.migration(), &known) {
                 begin(&copy, migration)?;
@@ -765,10 +772,7 @@ impl Connector for Sqlite {
             // The plain file and the sealed one.
             crate::space::check(&file, size as u64, 2)?;
             let before = count_rows(&real)?;
-            let mut copy = Db::open(&file).sql()?;
-            Backup::new(&real, &mut copy)
-                .and_then(|b| b.run_to_completion(1000, Duration::from_millis(1), None))
-                .sql()?;
+            let copy = copy(&real, &file)?;
             // One plain file, without a second one for recent changes.
             copy.query_row("PRAGMA journal_mode = DELETE", [], |_| Ok(()))
                 .sql()?;
