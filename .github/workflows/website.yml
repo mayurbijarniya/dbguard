@@ -34,7 +34,7 @@ jobs:
       - name: Add the film
         run: |
           if git fetch --depth 1 origin media; then
-            git show FETCH_HEAD:dbguard-launch.mp4 > dist-website/dbguard-launch.mp4
+            git show FETCH_HEAD:dbguard-film.mp4 > dist-website/dbguard-film.mp4
           else
             echo "::notice::There is no branch named media yet, so the page has no film."
           fi
