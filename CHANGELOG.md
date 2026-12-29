@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - DBGuard looks for a new version once a day and shows how to replace the old one. It asks GitHub for the
   newest number and sends nothing about you. You can turn it off, and also look by hand under **Settings**.
@@ -10,7 +10,7 @@
 - MySQL: a warning when the server itself will leave linked rows behind.
 - SQL Server: previews no longer fail when one step takes longer than 30 seconds.
 - After a crash in the first seconds of a preview, no program for MySQL or MariaDB keeps running.
-- [Benchmarks](docs/BENCHMARKS.md) that anyone can repeat.
+- [Benchmarks](https://github.com/mayurbijarniya/dbguard/blob/main/docs/BENCHMARKS.md) that anyone can repeat.
 
 ## 0.1.0
 

@@ -981,7 +981,7 @@ checksum = "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"
 
 [[package]]
 name = "dbguard-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "block2",
  "dbguard-connectors",
@@ -1006,7 +1006,7 @@ dependencies = [
 
 [[package]]
 name = "dbguard-connectors"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "aws-lc-rs",
@@ -1036,7 +1036,7 @@ dependencies = [
 
 [[package]]
 name = "dbguard-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "aws-lc-rs",
@@ -1057,7 +1057,7 @@ dependencies = [
 
 [[package]]
 name = "dbguard-mcp"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dbguard-core",
  "rmcp",
