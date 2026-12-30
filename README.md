@@ -13,7 +13,7 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-2450d8)](LICENSE)
 ![macOS, Windows, Linux](https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-0b0d12)
 
-https://github.com/user-attachments/assets/a84b2ca4-68d4-4eee-b571-a0d7a822bb4c
+https://github.com/user-attachments/assets/e784722f-2695-402e-9a84-49749a95f510
 
 </div>
 
